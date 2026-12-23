@@ -2,7 +2,7 @@
 
 # Hi, I'm Christian Wood.
 
-I'm working toward a B.S. in Cloud & Network Engineering at Western Governors University after years in cinema operations and construction project management. Technology has always been a hands-on interest of mine, from building PCs to installing and terminating my own network cabling.
+I'm completing admissions coursework at Western Governors University, with the goal of pursuing a B.S. in Cloud & Network Engineering (Cisco track), after years in cinema operations and construction project management. Technology has always been a hands-on interest of mine, from building PCs to installing and terminating my own network cabling.
 
 Christian Wood Labs is where I put what I'm learning into practice. I build services on hardware I already own, troubleshoot real problems, and document what I changed and how I verified the result.
 
