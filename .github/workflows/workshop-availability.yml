@@ -19,7 +19,7 @@ jobs:
           python3 -I - <<'PY'
           from urllib.request import build_opener, HTTPRedirectHandler, Request
           from urllib.parse import urlparse
-          import time, sys
+          import time, sys, http.client
 
           hosts = ('christianwoodlabs.com', 'www.christianwoodlabs.com')
           class SiteOnly(HTTPRedirectHandler):
@@ -30,6 +30,26 @@ jobs:
                   return super().redirect_request(req, fp, code, msg, headers, url)
 
           client = build_opener(SiteOnly())
+          expected = {'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'sameorigin',
+                      'Referrer-Policy': 'no-referrer'}
+
+          def review_http(host):
+              # Inspect the first response without following a cleartext redirect.
+              conn = http.client.HTTPConnection(host, timeout=8)
+              try:
+                  conn.request('GET', '/', headers={'User-Agent': 'CWL-Availability/1.0'})
+                  r = conn.getresponse()
+                  target = urlparse(r.getheader('Location') or '')
+                  if (r.status in (301, 302, 303, 307, 308) and target.scheme == 'https'
+                          and target.netloc in hosts and target.path in ('', '/')):
+                      print(host, 'HTTP', r.status, 'to HTTPS')
+                  else:
+                      print('::warning::', host, 'review HTTP redirect, status', r.status)
+              except (OSError, ValueError, http.client.HTTPException):
+                  print('::warning::', host, 'redirect check inconclusive')
+              finally:
+                  conn.close()
+
           failed = []
           for host in hosts:
               req = Request('https://' + host + '/', headers={'User-Agent': 'CWL-Availability/1.0'})
@@ -40,9 +60,15 @@ jobs:
                           if page.status != 200 or not all(marker in html for marker in
                                   (b'Christian Wood Labs', b'The Workshop', b'/projects/')):
                               raise ValueError('unexpected Workshop response')
+                          missing = [k for k, v in expected.items() if (page.getheader(k) or '').lower() != v]
+                          if missing:
+                              print('::warning::', host, 'review', ', '.join(missing))
+                          else:
+                              print(host, 'three expected headers verified')
+                      review_http(host)
                       print(host, 'OK - verified TLS, HTTP 200 and Workshop content')
                       break
-                  except (OSError, ValueError) as exc:
+                  except (OSError, ValueError, http.client.HTTPException) as exc:
                       print(host, type(exc).__name__, 'attempt', attempt + 1)
                       if attempt == 0:
                           time.sleep(5)
