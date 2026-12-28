@@ -1,0 +1,53 @@
+name: Workshop availability
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/workshop-availability.yml']
+  schedule:
+    - cron: '11,41 * * * *'
+
+permissions: {}
+jobs:
+  public-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify both public Workshop addresses
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+          from urllib.parse import urlparse
+          import time, sys
+
+          hosts = ('christianwoodlabs.com', 'www.christianwoodlabs.com')
+          class SiteOnly(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, url):
+                  target = urlparse(url)
+                  if target.scheme != 'https' or target.netloc not in hosts:
+                      raise ValueError('unexpected redirect')
+                  return super().redirect_request(req, fp, code, msg, headers, url)
+
+          client = build_opener(SiteOnly())
+          failed = []
+          for host in hosts:
+              req = Request('https://' + host + '/', headers={'User-Agent': 'CWL-Availability/1.0'})
+              for attempt in range(2):
+                  try:
+                      with client.open(req, timeout=12) as page:
+                          html = page.read(1024 * 1024)
+                          if page.status != 200 or not all(marker in html for marker in
+                                  (b'Christian Wood Labs', b'The Workshop', b'/projects/')):
+                              raise ValueError('unexpected Workshop response')
+                      print(host, 'OK - verified TLS, HTTP 200 and Workshop content')
+                      break
+                  except (OSError, ValueError) as exc:
+                      print(host, type(exc).__name__, 'attempt', attempt + 1)
+                      if attempt == 0:
+                          time.sleep(5)
+              else:
+                  failed.append(host)
+          if failed:
+              sys.exit('Public check failed for ' + ', '.join(failed))
+          PY
