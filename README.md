@@ -23,7 +23,7 @@ My background includes cinema operations and construction project management. I 
   </tr>
   <tr>
     <td width="42%"><a href="https://github.com/CWL-Christian/CWL-Web"><img src="./assets/web-card.png" alt="CWL-Web · Self-hosted Workshop" width="380"></a></td>
-    <td><strong><a href="https://github.com/CWL-Christian/CWL-Web">CWL-Web · Self-hosted Workshop</a></strong><br>Raspberry Pi 5, Debian 13, SSH, nftables, Nginx and Cloudflare Tunnel. Verified reboot persistence on the V1.2.0 build; separately verified all 33 V1.3 origin files.<br><a href="https://christianwoodlabs.com">Visit Workshop</a> · <a href="https://github.com/CWL-Christian/CWL-Web/blob/main/docs/verification.md">Verification</a></td>
+    <td><strong><a href="https://github.com/CWL-Christian/CWL-Web">CWL-Web · Self-hosted Workshop</a></strong><br>Raspberry Pi 5, Debian 13, SSH, nftables, Nginx and Cloudflare Tunnel. Verified reboot persistence on V1.2.0, then staged and verified 98 files in V1.3.7 with backup and timed rollback protection.<br><a href="https://christianwoodlabs.com">Visit Workshop</a> · <a href="https://github.com/CWL-Christian/CWL-Web/blob/main/docs/verification.md">Verification</a></td>
   </tr>
   <tr>
     <td width="42%"><a href="https://github.com/CWL-Christian/cwl-mailu"><img src="./assets/mailu-card.png" alt="Mailu · Self-hosted mail server" width="380"></a></td>
